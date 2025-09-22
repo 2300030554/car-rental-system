@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: car-rental-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: car_rental_db
+      MYSQL_USER: carrental
+      MYSQL_PASSWORD: password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - car-rental-network
+
+  backend:
+    build: ./backend
+    container_name: car-rental-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/car_rental_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: carrental
+      SPRING_DATASOURCE_PASSWORD: password
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+    networks:
+      - car-rental-network
+
+  frontend:
+    build: ./frontend
+    container_name: car-rental-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - car-rental-network
+
+volumes:
+  mysql_data:
+
+networks:
+  car-rental-network:
+    driver: bridge
